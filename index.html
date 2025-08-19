@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Kaburu • Short News</title>
+  <meta name="theme-color" content="#111827" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0f19; --card:#121826; --muted:#94a3b8; --text:#e5e7eb; --brand:#22c55e; --brand-2:#16a34a;
+      --ring: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    /* Splash */
+    #splash{
+      position:fixed; inset:0; display:grid; place-items:center; background:radial-gradient(1200px 600px at 50% -10%, #0ea5e9 0%, transparent 35%),
+      radial-gradient(900px 500px at 120% 120%, #22c55e 0%, transparent 30%), var(--bg);
+      z-index:9999; transition:opacity .6s ease; pointer-events:none;
+    }
+    .logo{
+      display:flex; align-items:center; gap:.7rem; user-select:none;
+      font-weight:800; letter-spacing:.5px;
+      font-size:2.2rem;
+    }
+    .logo-badge{
+      width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-weight:900; color:#fff;
+      background:linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow:0 12px 24px rgba(34,197,94,.35);
+    }
+    .pulse{ animation:pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+    /* App Shell */
+    .app{ display:grid; grid-template-rows:auto 1fr auto; min-height:100dvh; }
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(160%) blur(10px);
+      background:linear-gradient(180deg, rgba(11,15,25,.75), rgba(11,15,25,.35) 60%, transparent);
+      border-bottom:1px solid rgba(148,163,184,.1);
+    }
+    .topbar{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding: .75rem .9rem; }
+    .badge{ padding:.25rem .5rem; border-radius:999px; background:rgba(34,197,94,.12); color:#86efac; font-weight:700; font-size:.75rem; letter-spacing:.4px }
+    .actions{ display:flex; gap:.35rem }
+    .icon-btn{ display:grid; place-items:center; width:38px; height:38px; border-radius:12px; border:1px solid rgba(148,163,184,.15);
+      background:rgba(255,255,255,.02); box-shadow:var(--ring); cursor:pointer; transition:transform .15s ease, background .2s;
+    }
+    .icon-btn:active{ transform:scale(.97) }
+
+    /* Tabs */
+    .tabs{ display:flex; gap:.5rem; padding: .25rem .75rem .65rem; overflow:auto hidden; scrollbar-width:none }
+    .tabs::-webkit-scrollbar{ display:none }
+    .tab{ white-space:nowrap; padding:.5rem .8rem; border:1px solid rgba(148,163,184,.15); border-radius:999px; cursor:pointer;
+      background:rgba(255,255,255,.02); font-weight:600; font-size:.9rem; color:#cbd5e1;
+    }
+    .tab.active{ background:linear-gradient(135deg, rgba(34,197,94,.18), rgba(34,197,94,.08)); color:#ecfccb; border-color:rgba(34,197,94,.35) }
+
+    /* Feed */
+    .feed{ padding: .5rem .75rem 6rem; display:grid; gap:.9rem; }
+    .card{
+      position:relative; border:1px solid rgba(148,163,184,.12); background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border-radius:18px; box-shadow:var(--ring); overflow:hidden;
+    }
+    .card-media{ position:relative; }
+    .card-media img{ width:100%; height:210px; object-fit:cover; display:block; background:#0f172a }
+    .chip{ position:absolute; left:.75rem; bottom:.75rem; background:rgba(0,0,0,.55); backdrop-filter: blur(6px); padding:.25rem .5rem; border-radius:999px;
+      font-size:.75rem; color:#e2e8f0; border:1px solid rgba(255,255,255,.12)
+    }
+    .card-body{ padding:.9rem .9rem 0 }
+    .title{ font-weight:800; line-height:1.25; font-size:1.1rem; margin:0 0 .45rem }
+    .meta{ color:var(--muted); font-size:.82rem; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap }
+    .dot{ width:3px; height:3px; background:var(--muted); border-radius:50% }
+    .summary{ color:#cbd5e1; margin:.6rem 0 .2rem; font-size:.96rem }
+
+    .card-actions{ display:flex; gap:.45rem; padding:.75rem .75rem .85rem; }
+    .btn{ flex:1; display:flex; align-items:center; justify-content:center; gap:.45rem; padding:.55rem .75rem; border-radius:12px; cursor:pointer;
+      border:1px solid rgba(148,163,184,.15); background:rgba(255,255,255,.02); font-weight:700; color:#e2e8f0;
+    }
+    .btn[aria-pressed="true"]{ outline:2px solid rgba(34,197,94,.45); background:rgba(34,197,94,.08) }
+
+    /* Bottom Nav */
+    .nav{ position:fixed; bottom:0; left:0; right:0; display:flex; background:rgba(2,6,23,.65); border-top:1px solid rgba(148,163,184,.12);
+      backdrop-filter: blur(10px); padding:.4rem; gap:.4rem; }
+    .nav a{ flex:1; display:grid; place-items:center; padding:.6rem 0; text-decoration:none; color:#cbd5e1; border-radius:12px; font-size:.8rem;
+      border:1px solid rgba(148,163,184,.15); background:rgba(255,255,255,.02)
+    }
+    .nav a.active{ color:#ecfccb; border-color:rgba(34,197,94,.4); background:rgba(34,197,94,.1) }
+
+    /* Views */
+    .view{ display:none }
+    .view.active{ display:block }
+
+    /* Sheets / Modals */
+    dialog{ border:none; border-radius:18px 18px 0 0; padding:0; width:100%; max-width:720px; margin:0; position:fixed; left:50%; transform:translateX(-50%);
+      bottom:0; background:var(--card); color:var(--text); box-shadow:0 -20px 60px rgba(0,0,0,.6);
+    }
+    dialog::backdrop{ background:rgba(0,0,0,.45) }
+    .sheet-head{ display:flex; align-items:center; justify-content:space-between; padding:1rem; border-bottom:1px solid rgba(148,163,184,.12) }
+    .sheet-body{ padding:1rem; max-height:65vh; overflow:auto; }
+
+    /* Utilities */
+    .hidden{ display:none !important }
+    .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+
+    @media (min-width:780px){
+      .feed{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-media img{ height:240px }
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash" aria-hidden="true">
+    <div class="logo pulse" aria-label="Kaburu loading">
+      <div class="logo-badge">K</div>
+      <span>Kaburu</span>
+    </div>
+  </div>
+
+  <div class="app" id="app" hidden>
+    <header>
+      <div class="topbar">
+        <div class="logo" style="font-size:1.3rem">
+          <div class="logo-badge" style="width:32px;height:32px;border-radius:10px">K</div>
+          Kaburu <span class="badge">Beta</span>
+        </div>
+        <div class="actions">
+          <button class="icon-btn" id="btnSearch" title="Search" aria-label="Search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </button>
+          <button class="icon-btn" id="btnLang" title="Language" aria-label="Language">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          </button>
+          <button class="icon-btn" id="btnTheme" title="Theme" aria-label="Toggle theme">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="m"><rect x="0" y="0" width="100%" height="100%" fill="#fff"/><circle cx="12" cy="4" r="9" fill="#000"/></mask><circle cx="12" cy="12" r="6" mask="url(#m)"></circle></svg>
+          </button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+    </header>
+
+    <!-- FEED VIEW -->
+    <main class="feed view active" id="view-home" aria-live="polite"></main>
+
+    <!-- BOOKMARKS VIEW -->
+    <section class="feed view" id="view-bookmarks"></section>
+
+    <!-- NAV -->
+    <nav class="nav" role="navigation" aria-label="Primary">
+      <a href="#home" id="nav-home" class="active">Home</a>
+      <a href="#bookmarks" id="nav-bookmarks">Bookmarks</a>
+      <a href="#explore" id="nav-explore">Explore</a>
+      <a href="#profile" id="nav-profile">Profile</a>
+    </nav>
+  </div>
+
+  <!-- SEARCH SHEET -->
+  <dialog id="sheet-search" aria-label="Search">
+    <div class="sheet-head">
+      <strong>Search Kaburu</strong>
+      <button class="icon-btn" data-close>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <input id="q" placeholder="Search headlines, topics…" style="width:100%;padding:.9rem 1rem;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:rgba(255,255,255,.02);color:var(--text);font-size:1rem"/>
+      <div id="search-results" style="margin-top:1rem;display:grid;gap:.75rem"></div>
+    </div>
+  </dialog>
+
+  <!-- LANGUAGE SHEET -->
+  <dialog id="sheet-lang" aria-label="Languages">
+    <div class="sheet-head">
+      <strong>Choose Language</strong>
+      <button class="icon-btn" data-close>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="lang-list"></div>
+  </dialog>
+
+  <script>
+    // ------- Demo Data & Categories (replace with your API later) -------
+    const CATEGORIES = [
+      { id:'top', label:'Top' },
+      { id:'india', label:'India' },
+      { id:'world', label:'World' },
+      { id:'sports', label:'Sports' },
+      { id:'tech', label:'Tech' },
+      { id:'business', label:'Business' },
+      { id:'ent', label:'Entertainment' },
+      { id:'science', label:'Science' },
+      { id:'lifestyle', label:'Lifestyle' }
+    ];
+
+    const LANGUAGES = [
+      { code:'en', name:'English' },
+      { code:'hi', name:'हिन्दी (Hindi)' },
+      { code:'te', name:'తెలుగు (Telugu)' },
+      { code:'ta', name:'தமிழ் (Tamil)' },
+      { code:'kn', name:'ಕನ್ನಡ (Kannada)' },
+      { code:'ml', name:'മലയാളം (Malayalam)' },
+      { code:'bn', name:'বাংলা (Bengali)' },
+      { code:'mr', name:'मराठी (Marathi)' },
+      { code:'gu', name:'ગુજરાતી (Gujarati)' }
+    ];
+
+    const DEMO = [
+      {
+        id: 1,
+        title: "ISRO unveils roadmap for Gaganyaan crewed mission",
+        summary: "ISRO released key milestones for India's first human spaceflight, targeting an uncrewed test this year and a crewed launch next year.",
+        image: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=1600&auto=format&fit=crop",
+        source: "Kaburu Desk", time: Date.now() - 1000*60*20, cat:'india'
+      },
+      { id: 2, title: "Markets end higher on IT and bank gains",
+        summary: "Sensex and Nifty closed in the green after volatile trade as investors tracked global cues and earnings.",
+        image: "https://images.unsplash.com/photo-1542228262-3d663b3063ed?q=80&w=1600&auto=format&fit=crop",
+        source: "Business", time: Date.now() - 1000*60*60*2, cat:'business' },
+      { id: 3, title: "India clinch series with last-over thriller",
+        summary: "A nail-biting finish saw India chase down the target with two balls to spare, sealing the T20I series.",
+        image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1600&auto=format&fit=crop",
+        source: "SportsWire", time: Date.now() - 1000*60*60*5, cat:'sports' },
+      { id: 4, title: "Breakthrough in cancer research using AI",
+        summary: "Scientists report a model that identifies treatment pathways with improved accuracy in early trials.",
+        image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1600&auto=format&fit=crop",
+        source: "SciDaily", time: Date.now() - 1000*60*90, cat:'science' },
+      { id: 5, title: "New smartphone launches with satellite messaging",
+        summary: "The flagship debuts a hybrid satellite-cellular texting feature alongside a periscope telephoto lens.",
+        image: "https://images.unsplash.com/photo-1510554310709-f54e7bcd3277?q=80&w=1600&auto=format&fit=crop",
+        source: "TechBeat", time: Date.now() - 1000*60*60*10, cat:'tech' },
+      { id: 6, title: "Monsoon showers bring relief to North India",
+        summary: "IMD reports widespread rainfall across several states with temperatures dipping by 3–4°C.",
+        image: "https://images.unsplash.com/photo-1566487097163-7f06f9fd3063?q=80&w=1600&auto=format&fit=crop",
+        source: "Weather", time: Date.now() - 1000*60*30, cat:'india' },
+      { id: 7, title: "Blockbuster sequel shatters opening weekend records",
+        summary: "The much-awaited film crossed ₹300 crore globally, driven by strong domestic turnout.",
+        image: "https://images.unsplash.com/photo-1523206489230-c012c64b2b48?q=80&w=1600&auto=format&fit=crop",
+        source: "Showtime", time: Date.now() - 1000*60*60*26, cat:'ent' },
+      { id: 8, title: "Startup raises $50M to scale climate tech",
+        summary: "The round, led by global investors, will fund carbon capture pilots across industrial sites.",
+        image: "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1600&auto=format&fit=crop",
+        source: "BizDesk", time: Date.now() - 1000*60*60*15, cat:'business' }
+    ];
+
+    // ------- State -------
+    const state = {
+      tab: localStorage.getItem('kaburu.tab') || 'top',
+      lang: localStorage.getItem('kaburu.lang') || 'en',
+      likes: JSON.parse(localStorage.getItem('kaburu.likes')||'[]'),
+      bookmarks: JSON.parse(localStorage.getItem('kaburu.bm')||'[]')
+    };
+
+    // ------- Helpers -------
+    const el = s => document.querySelector(s);
+    const fmtAgo = (t)=>{
+      const sec = Math.round((Date.now()-t)/1000);
+      if(sec<60) return `${sec}s ago`;
+      const m = Math.round(sec/60); if(m<60) return `${m}m ago`;
+      const h = Math.round(m/60); if(h<24) return `${h}h ago`;
+      const d = Math.round(h/24); return `${d}d ago`;
+    }
+
+    function save(){
+      localStorage.setItem('kaburu.tab', state.tab);
+      localStorage.setItem('kaburu.lang', state.lang);
+      localStorage.setItem('kaburu.likes', JSON.stringify(state.likes));
+      localStorage.setItem('kaburu.bm', JSON.stringify(state.bookmarks));
+    }
+
+    function inArray(arr, id){ return arr.indexOf(id) !== -1 }
+
+    function toggle(arr, id){
+      const i = arr.indexOf(id);
+      if(i===-1) arr.push(id); else arr.splice(i,1);
+    }
+
+    function speak(text){
+      try{
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = state.lang === 'en' ? 'en-IN' : 'en-IN'; // simple demo; map to locale per language if needed
+        window.speechSynthesis.speak(u);
+      }catch(err){ console.warn('TTS error', err) }
+    }
+
+    async function share(title, url){
+      try{
+        if(navigator.share){ await navigator.share({ title, url }); }
+        else{
+          await navigator.clipboard.writeText(url); alert('Link copied to clipboard');
+        }
+      }catch(err){ /* user cancelled */ }
+    }
+
+    // ------- Rendering -------
+    function renderTabs(){
+      const wrap = el('#tabs');
+      wrap.innerHTML = '';
+      CATEGORIES.forEach(c=>{
+        const b = document.createElement('button');
+        b.className = 'tab' + (state.tab===c.id?' active':'');
+        b.textContent = c.label;
+        b.onclick = ()=>{ state.tab=c.id; save(); renderFeed(); setActiveView('home'); renderNav('home') };
+        wrap.appendChild(b);
+      });
+    }
+
+    function cardTemplate(item){
+      const liked = inArray(state.likes, item.id);
+      const saved = inArray(state.bookmarks, item.id);
+      return `
+      <article class="card" data-id="${item.id}">
+        <div class="card-media">
+          <img loading="lazy" src="${item.image}" alt="${item.title}"/>
+          <span class="chip">${item.source}</span>
+        </div>
+        <div class="card-body">
+          <h2 class="title">${item.title}</h2>
+          <div class="meta">
+            <span>${fmtAgo(item.time)}</span>
+            <span class="dot"></span>
+            <span>${item.cat.toUpperCase()}</span>
+          </div>
+          <p class="summary">${item.summary}</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-like" aria-pressed="${liked}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            Like
+          </button>
+          <button class="btn btn-save" aria-pressed="${saved}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+            Save
+          </button>
+          <button class="btn btn-share">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+            Share
+          </button>
+          <button class="btn btn-tts">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15 9.34a4 4 0 0 1 0 5.32"></path><path d="M19 7a8 8 0 0 1 0 10"></path></svg>
+            Listen
+          </button>
+        </div>
+      </article>`;
+    }
+
+    function renderFeed(){
+      const container = el('#view-home');
+      container.innerHTML = '';
+      // Filter: in demo, show matching category or all on Top
+      const items = state.tab==='top' ? DEMO : DEMO.filter(x=>x.cat===state.tab);
+      items.sort((a,b)=>b.time-a.time);
+      items.forEach(item=>{
+        const wrap = document.createElement('div');
+        wrap.innerHTML = cardTemplate(item);
+        const card = wrap.firstElementChild;
+        // actions
+        card.querySelector('.btn-like').onclick = ()=>{
+          toggle(state.likes, item.id); save(); renderFeed(); renderBookmarks();
+        };
+        card.querySelector('.btn-save').onclick = ()=>{
+          toggle(state.bookmarks, item.id); save(); renderFeed(); renderBookmarks();
+        };
+        card.querySelector('.btn-share').onclick = ()=>{
+          share(item.title, location.href + `#news-${item.id}`)
+        };
+        card.querySelector('.btn-tts').onclick = ()=> speak(`${item.title}. ${item.summary}`);
+        container.appendChild(card);
+      });
+    }
+
+    function renderBookmarks(){
+      const view = el('#view-bookmarks');
+      view.innerHTML = '';
+      const items = DEMO.filter(x=> state.bookmarks.includes(x.id));
+      if(items.length===0){
+        view.innerHTML = `<div style="padding:1rem;opacity:.7">No bookmarks yet. Save stories to see them here.</div>`;
+        return;
+      }
+      items.forEach(item=>{
+        const wrap = document.createElement('div');
+        wrap.innerHTML = cardTemplate(item);
+        const card = wrap.firstElementChild;
+        card.querySelector('.btn-like').onclick = ()=>{ toggle(state.likes, item.id); save(); renderFeed(); renderBookmarks(); };
+        card.querySelector('.btn-save').onclick = ()=>{ toggle(state.bookmarks, item.id); save(); renderFeed(); renderBookmarks(); };
+        card.querySelector('.btn-share').onclick = ()=> share(item.title, location.href + `#news-${item.id}`);
+        card.querySelector('.btn-tts').onclick = ()=> speak(`${item.title}. ${item.summary}`);
+        view.appendChild(card);
+      });
+    }
+
+    function renderLanguages(){
+      const host = el('#lang-list');
+      host.innerHTML = '';
+      LANGUAGES.forEach(l=>{
+        const row = document.createElement('button');
+        row.className = 'btn'; row.style.justifyContent='space-between'; row.style.textAlign='left';
+        row.innerHTML = `<span>${l.name}</span> ${state.lang===l.code?'<span class="badge">Selected</span>':''}`;
+        row.onclick = ()=>{ state.lang = l.code; save(); closeSheet('sheet-lang'); alert(`Language set to ${l.name} (demo)`)};
+        host.appendChild(row);
+      });
+    }
+
+    // Simple search over demo data
+    function doSearch(q){
+      const list = DEMO.filter(x=> (x.title+" "+x.summary).toLowerCase().includes(q.toLowerCase()));
+      const res = el('#search-results');
+      res.innerHTML = '';
+      if(!q){ res.innerHTML = '<div style="opacity:.7">Try searching for \"cricket\" or \"ISRO\"</div>'; return }
+      list.forEach(item=>{
+        const d = document.createElement('div');
+        d.className = 'card';
+        d.innerHTML = `<div class="card-body"><div class="meta">${item.source} • ${fmtAgo(item.time)}</div><h3 class="title">${item.title}</h3><p class="summary">${item.summary}</p></div>`;
+        d.onclick = ()=>{ closeSheet('sheet-search'); state.tab='top'; save(); location.hash = '#home'; setActiveView('home') };
+        res.appendChild(d);
+      });
+    }
+
+    // ------- Navigation & Sheets -------
+    function setActiveView(key){
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      if(key==='home') el('#view-home').classList.add('active');
+      if(key==='bookmarks') el('#view-bookmarks').classList.add('active');
+    }
+    function renderNav(key){
+      document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('active'));
+      el(`#nav-${key}`).classList.add('active');
+    }
+
+    function openSheet(id){ el('#'+id).showModal(); }
+    function closeSheet(id){ el('#'+id).close(); }
+
+    // ------- Events -------
+    function wire(){
+      // Tabs populated
+      renderTabs();
+
+      el('#btnSearch').onclick = ()=> openSheet('sheet-search');
+      el('#btnLang').onclick   = ()=> { renderLanguages(); openSheet('sheet-lang') };
+      document.querySelectorAll('dialog [data-close]').forEach(b=> b.onclick= e=> e.target.closest('dialog').close());
+
+      el('#q').addEventListener('input', e=> doSearch(e.target.value));
+
+      // Nav routing
+      document.querySelectorAll('.nav a').forEach(a=>{
+        a.onclick = (e)=>{
+          e.preventDefault();
+          const key = a.id.replace('nav-','');
+          setActiveView(key); renderNav(key);
+          if(key==='bookmarks') renderBookmarks();
+          else if(key==='home') renderFeed();
+        }
+      });
+
+      // Theme toggle (light/dark swap demo)
+      el('#btnTheme').onclick = ()=>{
+        const dark = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#0b0f19';
+        if(dark){
+          document.documentElement.style.setProperty('--bg','#f8fafc');
+          document.documentElement.style.setProperty('--card','#ffffff');
+          document.documentElement.style.setProperty('--text','#0b1220');
+          document.documentElement.style.setProperty('--muted','#475569');
+        }else{
+          document.documentElement.style.setProperty('--bg','#0b0f19');
+          document.documentElement.style.setProperty('--card','#121826');
+          document.documentElement.style.setProperty('--text','#e5e7eb');
+          document.documentElement.style.setProperty('--muted','#94a3b8');
+        }
+      }
+
+      // Infinite scroll demo: when near bottom, append shuffled items
+      window.addEventListener('scroll', ()=>{
+        const nearBottom = window.innerHeight + window.scrollY > document.body.offsetHeight - 200;
+        if(nearBottom && el('#view-home').classList.contains('active')){
+          // duplicate a few to simulate more
+          const more = DEMO.map(x=> ({...x, id: x.id*1000 + Math.floor(Math.random()*1000), time: Date.now()-Math.floor(Math.random()*1e7)}));
+          more.slice(0,3).forEach(item=>{
+            const wrap = document.createElement('div');
+            wrap.innerHTML = cardTemplate(item);
+            const card = wrap.firstElementChild;
+            card.querySelector('.btn-like').onclick = ()=>{ toggle(state.likes, item.id); save(); };
+            card.querySelector('.btn-save').onclick = ()=>{ toggle(state.bookmarks, item.id); save(); };
+            card.querySelector('.btn-share').onclick = ()=> share(item.title, location.href + `#news-${item.id}`);
+            card.querySelector('.btn-tts').onclick = ()=> speak(`${item.title}. ${item.summary}`);
+            el('#view-home').appendChild(card);
+          });
+        }
+      }, { passive:true });
+    }
+
+    // ------- Boot -------
+    window.addEventListener('load', ()=>{
+      // Fake splash delay for effect
+      setTimeout(()=>{
+        el('#splash').style.opacity = 0;
+        setTimeout(()=>{
+          el('#splash').remove();
+          el('#app').hidden = false;
+          wire();
+          renderFeed();
+          renderBookmarks();
+        }, 600);
+      }, 900);
+
+      // Build tabs initially
+      renderTabs();
+    });
+  </script>
+</body>
+</html>
